@@ -67,10 +67,30 @@
         return new Promise((resolve) => api.storage.local.set(patch, resolve));
     }
 
-    function save(patch) {
-        return storageSet(patch).catch((error) => {
+    async function notifyActiveTab(patch) {
+        if (!api.tabs?.query || !api.tabs?.sendMessage) return;
+
+        try {
+            const tabs = await api.tabs.query({ active: true, currentWindow: true });
+            const tab = tabs?.[0];
+            if (!tab?.id) return;
+
+            await api.tabs.sendMessage(tab.id, {
+                type: 'top-skip-refresh',
+                patch,
+            });
+        } catch (_) {
+            // На служебных страницах и вкладках без content script это нормально.
+        }
+    }
+
+    function save(patch, options = {}) {
+        const result = storageSet(patch).catch((error) => {
             console.warn('[Top Skip] Не удалось сохранить настройки:', error);
         });
+
+        if (options.notify !== false) void notifyActiveTab(patch);
+        return result;
     }
 
     function normalizeStringArray(value) {
@@ -239,7 +259,7 @@
     });
 
     els.commentText.addEventListener('input', () => {
-        void save({ commentText: els.commentText.value });
+        void save({ commentText: els.commentText.value }, { notify: false });
     });
 
     els.enabled.addEventListener('change', () => {
