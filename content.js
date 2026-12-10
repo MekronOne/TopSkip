@@ -10,6 +10,12 @@
         enabled: true,
         blockAds: false,
         removeOverdue: false,
+        hideAvatar: false,
+        hideProfile: false,
+        hideHomeworkHelp: false,
+        darkTheme: false,
+        hiddenSubjects: [],
+        hiddenSidebarItems: [],
     };
 
     // Все ожидания привязаны к состоянию DOM, а не к фиксированным паузам.
@@ -34,6 +40,8 @@
     let processing = false;
     let scanTimer = null;
     let observer = null;
+    let availableSubjects = [];
+    let availableSidebarItems = [];
 
     // Форма домашнего задания заполняется один раз и без отправки.
     const handledHomework = new WeakSet();
@@ -53,6 +61,16 @@
             // ниже используем callback-вариант
         }
         return new Promise((resolve) => api.storage.local.get(defaults, resolve));
+    }
+
+    function storageSet(patch) {
+        try {
+            const result = api.storage.local.set(patch);
+            if (result && typeof result.then === 'function') return result;
+        } catch (_) {
+            // ниже используем callback-вариант
+        }
+        return new Promise((resolve) => api.storage.local.set(patch, resolve));
     }
 
     // === Утилиты ===
@@ -79,6 +97,32 @@
         return Math.min(5, Math.max(1, Math.round(number)));
     }
 
+    function normalizeStringArray(value) {
+        if (!Array.isArray(value)) return [];
+
+        return [...new Set(
+            value
+                .filter((item) => typeof item === 'string')
+                .map((item) => item.trim())
+                .filter(Boolean)
+        )];
+    }
+
+    function normalizeSidebarItems(value) {
+        if (!Array.isArray(value)) return [];
+
+        const items = new Map();
+        for (const item of value) {
+            if (!item || typeof item !== 'object') continue;
+
+            const key = typeof item.key === 'string' ? item.key.trim() : '';
+            const label = normalizeText(item.label);
+            if (key && label) items.set(key, { key, label });
+        }
+
+        return [...items.values()].sort((a, b) => a.label.localeCompare(b.label, 'ru'));
+    }
+
     function normalizeSettings(raw) {
         return {
             rating: clampRating(raw?.rating),
@@ -87,6 +131,12 @@
             enabled: raw?.enabled !== false,
             blockAds: Boolean(raw?.blockAds),
             removeOverdue: Boolean(raw?.removeOverdue),
+            hideAvatar: Boolean(raw?.hideAvatar),
+            hideProfile: Boolean(raw?.hideProfile),
+            hideHomeworkHelp: Boolean(raw?.hideHomeworkHelp),
+            darkTheme: Boolean(raw?.darkTheme),
+            hiddenSubjects: normalizeStringArray(raw?.hiddenSubjects),
+            hiddenSidebarItems: normalizeStringArray(raw?.hiddenSidebarItems),
         };
     }
 
@@ -160,8 +210,40 @@
         }
 
         /* Просроченные домашние задания. */
-        body.top-skip-remove-overdue .homework-item.top-skip-overdue {
+        body.top-skip-remove-overdue .homework-item.top-skip-overdue,
+        body.top-skip-remove-overdue .link.active-counter {
             display: none !important;
+        }
+
+        /* Дополнительные элементы интерфейса. */
+        body.top-skip-hide-avatar .top-panel__avatar.avatar {
+            display: none !important;
+        }
+
+        body.top-skip-hide-profile .top-panel__profile-name {
+            display: none !important;
+        }
+
+        body.top-skip-hide-homework-help .homework-help {
+            display: none !important;
+        }
+
+        /* Выбранные пользователем предметы и разделы меню. */
+        .top-skip-hidden-subject,
+        .top-skip-hidden-sidebar {
+            display: none !important;
+        }
+
+        /* Тёмная тема журнала. */
+        html.top-skip-dark-theme {
+            filter: invert(1) hue-rotate(180deg);
+            background: #ffffff !important;
+        }
+
+        html.top-skip-dark-theme img[src*="fs.top-academy.ru/api/v1/files"],
+        html.top-skip-dark-theme .top-panel__avatar.avatar,
+        html.top-skip-dark-theme .mystat-img {
+            filter: invert(1) hue-rotate(180deg) !important;
         }
     `;
 
@@ -174,14 +256,167 @@
         (document.head || document.documentElement).appendChild(style);
     }
 
+    // === Скрытие предметов и разделов меню ===
+
+    const SIDEBAR_ITEM_CLASSES = new Set([
+        'main-item',
+        'schedule-item',
+        'progress-item',
+        'homeworks-item',
+        'library-item',
+        'news-item',
+        'rewards-item',
+        'feedback-item',
+        'payment-item',
+        'profile-item',
+        'portfolio-item',
+        'faq-item',
+        'contacts-item',
+        'signal-item',
+        'vacancy-item',
+        'meal-item',
+        'food-pay-item',
+        'complaints',
+        'manual-item',
+    ]);
+
+    const IGNORED_SIDEBAR_CLASSES = new Set(['ng-star-inserted', 'active']);
+    const SUBJECT_ALL_LABEL = 'все предметы';
+
+    function getSidebarItemKey(element) {
+        for (const className of element.classList) {
+            if (SIDEBAR_ITEM_CLASSES.has(className)) return className;
+        }
+
+        return Array.from(element.classList)
+            .find((className) => !IGNORED_SIDEBAR_CLASSES.has(className)) || '';
+    }
+
+    function collectSidebarOptions() {
+        const items = new Map();
+
+        for (const item of document.querySelectorAll('.sidebar-nav li')) {
+            const key = getSidebarItemKey(item);
+            if (!key) continue;
+
+            const label = normalizeText(item.querySelector('.side-text')?.textContent);
+            if (label) items.set(key, { key, label });
+        }
+
+        const shop = document.querySelector('.shop-nav-link');
+        const shopLabel = normalizeText(shop?.textContent);
+        if (shop && shopLabel) {
+            items.set('shop-nav-link', { key: 'shop-nav-link', label: shopLabel });
+        }
+
+        return [...items.values()];
+    }
+
+    function applySidebarFilters() {
+        const hidden = new Set(settings.hiddenSidebarItems);
+
+        for (const item of document.querySelectorAll('.sidebar-nav li')) {
+            const key = getSidebarItemKey(item);
+            if (!key) continue;
+            item.classList.toggle('top-skip-hidden-sidebar', hidden.has(key));
+        }
+
+        const shop = document.querySelector('.shop-nav-link');
+        shop?.classList.toggle('top-skip-hidden-sidebar', hidden.has('shop-nav-link'));
+    }
+
+    function isSubjectPanel(panel) {
+        for (const label of panel.querySelectorAll('.ng-option-label')) {
+            if (normalizeText(label.textContent).toLowerCase() === SUBJECT_ALL_LABEL) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    function getSubjectOptionLabel(option) {
+        return normalizeText(
+            option.querySelector('.ng-option-label')?.textContent || option.textContent
+        );
+    }
+
+    function collectSubjectOptions() {
+        const subjects = new Set();
+
+        for (const panel of document.querySelectorAll('.ng-dropdown-panel')) {
+            if (!isSubjectPanel(panel)) continue;
+
+            for (const option of panel.querySelectorAll('.ng-option')) {
+                const label = getSubjectOptionLabel(option);
+                if (!label || label.toLowerCase() === SUBJECT_ALL_LABEL) continue;
+                subjects.add(label);
+            }
+        }
+
+        return [...subjects];
+    }
+
+    function applySubjectFilters() {
+        const hidden = new Set(settings.hiddenSubjects);
+
+        for (const panel of document.querySelectorAll('.ng-dropdown-panel')) {
+            if (!isSubjectPanel(panel)) continue;
+
+            for (const option of panel.querySelectorAll('.ng-option')) {
+                const label = getSubjectOptionLabel(option);
+                const shouldHide = label.toLowerCase() !== SUBJECT_ALL_LABEL
+                    && hidden.has(label);
+
+                option.classList.toggle('top-skip-hidden-subject', shouldHide);
+            }
+        }
+    }
+
+    function mergeSubjectOptions(existing, discovered) {
+        return [...new Set([...existing, ...discovered])]
+            .sort((a, b) => a.localeCompare(b, 'ru'));
+    }
+
+    function mergeSidebarOptions(existing, discovered) {
+        const items = new Map(existing.map((item) => [item.key, item]));
+        for (const item of discovered) items.set(item.key, item);
+
+        return [...items.values()].sort((a, b) => a.label.localeCompare(b.label, 'ru'));
+    }
+
+    function recordAvailableOptions() {
+        const subjects = mergeSubjectOptions(availableSubjects, collectSubjectOptions());
+        const sidebarItems = mergeSidebarOptions(availableSidebarItems, collectSidebarOptions());
+
+        const subjectsChanged = JSON.stringify(subjects) !== JSON.stringify(availableSubjects);
+        const sidebarChanged = JSON.stringify(sidebarItems) !== JSON.stringify(availableSidebarItems);
+        if (!subjectsChanged && !sidebarChanged) return;
+
+        availableSubjects = subjects;
+        availableSidebarItems = sidebarItems;
+
+        const patch = {};
+        if (subjectsChanged) patch.availableSubjects = subjects;
+        if (sidebarChanged) patch.availableSidebarItems = sidebarItems;
+
+        void storageSet(patch).catch((error) => {
+            console.warn('[Top Skip] Не удалось сохранить список элементов:', error);
+        });
+    }
+
     function applyVisualFilters() {
         injectVisualStyle();
 
         const body = document.body;
         if (!body) return;
 
+        document.documentElement.classList.toggle('top-skip-dark-theme', Boolean(settings.darkTheme));
         body.classList.toggle('top-skip-block-ads', Boolean(settings.blockAds));
         body.classList.toggle('top-skip-remove-overdue', Boolean(settings.removeOverdue));
+        body.classList.toggle('top-skip-hide-avatar', Boolean(settings.hideAvatar));
+        body.classList.toggle('top-skip-hide-profile', Boolean(settings.hideProfile));
+        body.classList.toggle('top-skip-hide-homework-help', Boolean(settings.hideHomeworkHelp));
 
         // Окно оценки скрываем всегда. Автоматизация продолжает работать
         // с его DOM через isEvaluationElement().
@@ -214,6 +449,10 @@
 
             item.classList.toggle('top-skip-overdue', overdue);
         }
+
+        applySidebarFilters();
+        applySubjectFilters();
+        recordAvailableOptions();
     }
 
     // Полный цикл мышиных событий. Одного .click() Angular/Zone.js недостаточно.
@@ -767,8 +1006,20 @@
 
     async function init() {
         try {
-            const stored = await storageGet(DEFAULTS);
+            const stored = await storageGet({
+                ...DEFAULTS,
+                availableSubjects: [],
+                availableSidebarItems: [],
+            });
             settings = normalizeSettings({ ...DEFAULTS, ...stored });
+            availableSubjects = mergeSubjectOptions(
+                [],
+                normalizeStringArray(stored.availableSubjects)
+            );
+            availableSidebarItems = mergeSidebarOptions(
+                [],
+                normalizeSidebarItems(stored.availableSidebarItems)
+            );
         } catch (error) {
             console.warn('[Top Skip] Не удалось загрузить настройки:', error);
         }
@@ -781,6 +1032,20 @@
 
         api.storage.onChanged.addListener((changes, areaName) => {
             if (areaName && areaName !== 'local') return;
+
+            if (changes.availableSubjects) {
+                availableSubjects = mergeSubjectOptions(
+                    availableSubjects,
+                    normalizeStringArray(changes.availableSubjects.newValue)
+                );
+            }
+
+            if (changes.availableSidebarItems) {
+                availableSidebarItems = mergeSidebarOptions(
+                    availableSidebarItems,
+                    normalizeSidebarItems(changes.availableSidebarItems.newValue)
+                );
+            }
 
             let changed = false;
             for (const key of Object.keys(DEFAULTS)) {

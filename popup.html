@@ -86,7 +86,61 @@
                 <input type="checkbox" role="switch" id="removeOverdue">
             </label>
 
+            <label class="toggle-row" for="hideAvatar">
+                <span class="toggle-copy">
+                    <span class="toggle-label">Скрыть аватар</span>
+                    <span class="toggle-hint">Убрать аватар ученика в верхней панели</span>
+                </span>
+                <input type="checkbox" role="switch" id="hideAvatar">
+            </label>
+
+            <label class="toggle-row" for="hideProfile">
+                <span class="toggle-copy">
+                    <span class="toggle-label">Скрыть имя и группу</span>
+                    <span class="toggle-hint">Убрать данные профиля из верхней панели</span>
+                </span>
+                <input type="checkbox" role="switch" id="hideProfile">
+            </label>
+
+            <label class="toggle-row" for="hideHomeworkHelp">
+                <span class="toggle-copy">
+                    <span class="toggle-label">Скрыть помощь с ДЗ</span>
+                    <span class="toggle-hint">Убрать ссылку «Нужна помощь с домашним заданием?»</span>
+                </span>
+                <input type="checkbox" role="switch" id="hideHomeworkHelp">
+            </label>
+
             <p class="section-note">Только визуальные изменения: данные на сайте не меняются.</p>
+        </div>
+
+        <div class="section">
+            <div class="label">Тема журнала</div>
+
+            <label class="toggle-row" for="darkTheme">
+                <span class="toggle-copy">
+                    <span class="toggle-label">Тёмная тема</span>
+                    <span class="toggle-hint">Инвертировать цвета интерфейса журнала</span>
+                </span>
+                <input type="checkbox" role="switch" id="darkTheme">
+            </label>
+        </div>
+
+        <div class="section">
+            <div class="label">Скрываемые предметы</div>
+            <p class="list-hint">Отметьте предметы, которые нужно скрыть в фильтре.</p>
+            <div class="option-list" id="subjectList" aria-label="Скрываемые предметы"></div>
+            <p class="list-empty" id="subjectEmpty">
+                Откройте фильтр по предметам на странице журнала, чтобы загрузить список.
+            </p>
+        </div>
+
+        <div class="section">
+            <div class="label">Скрыть разделы меню</div>
+            <p class="list-hint">Отметьте разделы бокового меню, которые нужно скрыть.</p>
+            <div class="option-list" id="sidebarList" aria-label="Скрываемые разделы меню"></div>
+            <p class="list-empty" id="sidebarEmpty">
+                Откройте журнал, чтобы загрузить список разделов.
+            </p>
         </div>
 
     </div>
