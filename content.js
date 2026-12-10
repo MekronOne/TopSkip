@@ -242,11 +242,11 @@
 
         html.top-skip-dark-theme body {
             background-color: #0f141a !important;
-            color: #d6dde7 !important;
+            color: #ffffff !important;
         }
 
         html.top-skip-dark-theme ::placeholder {
-            color: #8492a6 !important;
+            color: #a9a9a9 !important;
             opacity: 1;
         }
 
@@ -390,6 +390,13 @@
 
     function lightenTextColor(color) {
         const hsl = rgbToHsl(color);
+
+        // Обычный текст делаем чистым белым, без синеватого оттенка.
+        // Цветные акценты (ссылки, ошибки, статусы) оставляем цветными.
+        if (hsl.s < 0.3) {
+            return formatCssColor({ r: 255, g: 255, b: 255 }, color.a);
+        }
+
         if (hsl.l >= 0.62) return null;
 
         let lightness;
@@ -590,7 +597,7 @@ html.top-skip-dark-theme body {
 }
 
 html.top-skip-dark-theme body {
-    color: #d6dde7 !important;
+    color: #ffffff !important;
 }
 `);
 
