@@ -12,6 +12,7 @@ DIST = ROOT / "dist"
 
 FILES = [
     "manifest.json",
+    "themes.js",
     "content.js",
     "popup.html",
     "popup.css",
@@ -27,8 +28,16 @@ def main() -> None:
         path.relative_to(ROOT).as_posix()
         for path in (ROOT / "icons").glob("*.png")
     )
+    sidebar_files = sorted(
+        path.relative_to(ROOT).as_posix()
+        for path in (ROOT / "images" / "sidebar").glob("*.jpg")
+    )
+    logo_files = sorted(
+        path.relative_to(ROOT).as_posix()
+        for path in (ROOT / "images" / "logo").glob("*.png")
+    )
 
-    archive_files = FILES + icon_files
+    archive_files = FILES + icon_files + sidebar_files + logo_files
     missing = [name for name in archive_files if not (ROOT / name).is_file()]
     if missing:
         raise SystemExit(f"Не найдены файлы: {', '.join(missing)}")

@@ -14,9 +14,21 @@
         hideProfile: false,
         hideHomeworkHelp: false,
         darkTheme: false,
+        themePreset: 'none',
+        customThemeCss: '',
+        sidebarBgPreset: 'solid',
+        sidebarBgCustom: '',
+        sidebarBgColor: '#1b2a3a',
+        sidebarBgOverlay: 55,
+        logoPreset: 'topskip',
+        logoCustom: '',
         hiddenSubjects: [],
         hiddenSidebarItems: [],
     };
+
+    const THEME_PRESETS = new Set(['none', 'dark-reader', 'custom']);
+    const SIDEBAR_BG_PRESETS = new Set(['solid', 'park', 'aurora', 'custom']);
+    const LOGO_PRESETS = new Set(['topskip', 'site', 'none', 'custom']);
 
     // Все ожидания привязаны к состоянию DOM, а не к фиксированным паузам.
     const TIMING = {
@@ -123,7 +135,61 @@
         return [...items.values()].sort((a, b) => a.label.localeCompare(b.label, 'ru'));
     }
 
+    function normalizeThemePreset(value) {
+        if (value === 'midnight' || value === 'amoled' || value === 'dark' || value === 'dark-reader') {
+            return 'dark-reader';
+        }
+        if (THEME_PRESETS.has(value)) return value;
+        return DEFAULTS.themePreset;
+    }
+
+    function resolveThemePreset(raw) {
+        if (raw?.themePreset === 'none') return 'none';
+        if (raw?.themePreset === 'custom') {
+            return raw?.darkTheme === false ? 'none' : 'custom';
+        }
+        if (
+            raw?.themePreset === 'dark-reader'
+            || raw?.themePreset === 'midnight'
+            || raw?.themePreset === 'amoled'
+            || raw?.themePreset === 'dark'
+        ) {
+            return raw?.darkTheme === false ? 'none' : 'dark-reader';
+        }
+        return raw?.darkTheme ? 'dark-reader' : 'none';
+    }
+
+    function normalizeSidebarBgPreset(value) {
+        if (value === 'site' || value === 'original') return 'solid';
+        return SIDEBAR_BG_PRESETS.has(value) ? value : DEFAULTS.sidebarBgPreset;
+    }
+
+    function normalizeLogoPreset(value) {
+        return LOGO_PRESETS.has(value) ? value : DEFAULTS.logoPreset;
+    }
+
+    function normalizeCustomImage(value) {
+        return typeof value === 'string' && /^data:image\//i.test(value) ? value : '';
+    }
+
+    function normalizeHexColor(value, fallback = DEFAULTS.sidebarBgColor) {
+        const text = String(value || '').trim();
+        if (/^#[0-9a-f]{6}$/i.test(text)) return text;
+        if (/^#[0-9a-f]{3}$/i.test(text)) {
+            return `#${text.slice(1).split('').map((char) => char + char).join('')}`;
+        }
+        return fallback;
+    }
+
+    function normalizePercent(value, fallback = DEFAULTS.sidebarBgOverlay) {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return fallback;
+        return Math.min(100, Math.max(0, Math.round(number)));
+    }
+
     function normalizeSettings(raw) {
+        const themePreset = resolveThemePreset(raw);
+
         return {
             rating: clampRating(raw?.rating),
             addComment: Boolean(raw?.addComment),
@@ -134,7 +200,15 @@
             hideAvatar: Boolean(raw?.hideAvatar),
             hideProfile: Boolean(raw?.hideProfile),
             hideHomeworkHelp: Boolean(raw?.hideHomeworkHelp),
-            darkTheme: Boolean(raw?.darkTheme),
+            darkTheme: themePreset !== 'none',
+            themePreset,
+            customThemeCss: typeof raw?.customThemeCss === 'string' ? raw.customThemeCss : '',
+            sidebarBgPreset: normalizeSidebarBgPreset(raw?.sidebarBgPreset),
+            sidebarBgCustom: normalizeCustomImage(raw?.sidebarBgCustom),
+            sidebarBgColor: normalizeHexColor(raw?.sidebarBgColor),
+            sidebarBgOverlay: normalizePercent(raw?.sidebarBgOverlay),
+            logoPreset: normalizeLogoPreset(raw?.logoPreset),
+            logoCustom: normalizeCustomImage(raw?.logoCustom),
             hiddenSubjects: normalizeStringArray(raw?.hiddenSubjects),
             hiddenSidebarItems: normalizeStringArray(raw?.hiddenSidebarItems),
         };
@@ -200,12 +274,20 @@
         }
 
         /* Реклама и истории. */
+        body.top-skip-block-ads .login-stories,
+        body.top-skip-block-ads .login-stories__item,
+        body.top-skip-block-ads .stories,
         body.top-skip-block-ads .stories__list,
         body.top-skip-block-ads .stories__item,
+        body.top-skip-block-ads .top-panel__my-class,
+        body.top-skip-block-ads .top-panel__my-class-link,
+        body.top-skip-block-ads .top-panel__social,
+        body.top-skip-block-ads .top-panel__social-icon,
         body.top-skip-block-ads img[src*="my-class-logo"],
         body.top-skip-block-ads img[src*="max-logo-2025"],
         body.top-skip-block-ads a:has(> img[src*="my-class-logo"]),
-        body.top-skip-block-ads a:has(> img[src*="max-logo-2025"]) {
+        body.top-skip-block-ads a:has(> img[src*="max-logo-2025"]),
+        body.top-skip-block-ads .sidebar .shop-nav-link {
             display: none !important;
         }
 
@@ -236,13 +318,7 @@
 
         /* Тёмная тема журнала: цвета перекрашиваются без инверсии картинок. */
         html.top-skip-dark-theme {
-            background: #0f141a !important;
             color-scheme: dark;
-        }
-
-        html.top-skip-dark-theme body {
-            background-color: #0f141a !important;
-            color: #ffffff !important;
         }
 
         html.top-skip-dark-theme ::placeholder {
@@ -254,6 +330,8 @@
             background: #2f5d8a;
             color: #ffffff;
         }
+
+        /* Для заменяемого логотипа размеры задаются в applyLogoReplacement(). */
     `;
 
     function injectVisualStyle() {
@@ -268,8 +346,380 @@
     // === Тёмная тема ===
 
     const DARK_THEME_STYLE_ID = 'top-skip-dark-theme-style';
+    const CUSTOM_THEME_STYLE_ID = 'top-skip-custom-theme-style';
+    const SIDEBAR_BG_STYLE_ID = 'top-skip-sidebar-bg-style';
+    const GENERATED_THEME_PRESETS = new Set(['midnight', 'amoled']);
+    const SIDEBAR_BG_FILES = {
+        park: 'images/sidebar/Frutiger Aero.jpg',
+        aurora: 'images/sidebar/aurora.jpg',
+    };
+    const LOGO_FILES = {
+        topskip: 'images/logo/topskip.png',
+    };
+    const THEME_PROFILES = {
+        midnight: {
+            pageBg: '#0f141a',
+            bodyText: '#ffffff',
+            neutralBgBase: 0.09,
+            neutralBgFactor: 0.5,
+            neutralBgMax: 0.22,
+            neutralBgSatCap: 0.12,
+            colorBgMin: 0.12,
+            colorBgFactor: 0.82,
+            colorBgMax: 0.36,
+            colorBgSatFactor: 0.95,
+            colorBgSatCap: 0.82,
+            textNeutral: '#ffffff',
+            textNeutralMinSat: 0.3,
+            textLightness: [0.88, 0.82, 0.76, 0.70],
+            borderL: 0.28,
+            borderSatCap: 0.25,
+            borderSatFactor: 0.4,
+            maskL: 0.72,
+            maskSatCap: 0.6,
+        },
+        amoled: {
+            pageBg: '#000000',
+            bodyText: '#ffffff',
+            neutralBgBase: 0.025,
+            neutralBgFactor: 0.28,
+            neutralBgMax: 0.13,
+            neutralBgSatCap: 0.08,
+            colorBgMin: 0.1,
+            colorBgFactor: 0.78,
+            colorBgMax: 0.34,
+            colorBgSatFactor: 1,
+            colorBgSatCap: 0.9,
+            textNeutral: '#ffffff',
+            textNeutralMinSat: 0.3,
+            textLightness: [0.9, 0.85, 0.8, 0.74],
+            borderL: 0.22,
+            borderSatCap: 0.22,
+            borderSatFactor: 0.4,
+            maskL: 0.76,
+            maskSatCap: 0.68,
+        },
+    };
     let darkThemeBuildTimer = null;
     let darkThemeHeadObserver = null;
+
+    function applyTheme() {
+        const root = document.documentElement;
+        const enabled = Boolean(settings.darkTheme);
+        root.classList.add('top-skip-enabled');
+        root.classList.toggle('top-skip-dark-theme', enabled);
+
+        if (!enabled) {
+            removeDarkThemeStyle();
+            applyCustomThemeCss();
+            return;
+        }
+
+        const preset = normalizeThemePreset(settings.themePreset);
+        if (preset === 'custom') {
+            removeDarkThemeStyle();
+            applyCustomThemeCss();
+            return;
+        }
+
+        const style = getDarkThemeStyle();
+        if (style && style.dataset.themePreset !== preset) removeDarkThemeStyle();
+
+        if (preset === 'dark-reader') {
+            if (!getDarkThemeStyle()) rebuildDarkTheme();
+            else applyCustomThemeCss();
+            return;
+        }
+
+        if (!getDarkThemeStyle()) scheduleDarkThemeRebuild(0);
+        else applyCustomThemeCss();
+    }
+
+    const SIDEBAR_STYLE_PROPERTIES = [
+        'background',
+        'background-image',
+        'background-size',
+        'background-position',
+        'background-repeat',
+        'background-color',
+    ];
+    const styledSidebarElements = new WeakMap();
+
+    function getSidebarElements() {
+        return [...new Set(document.querySelectorAll(
+            '.sidebar, '
+            + '.sidebar-parent-block > nav, .sidebar-parent-top-block > nav, '
+            + '.sidebar-parent-block > .sidebar, .sidebar-parent-top-block > .sidebar'
+        ))];
+    }
+
+    function getSidebarContentElements() {
+        return [...new Set(document.querySelectorAll(
+            '.sidebar-content, '
+            + '.sidebar-parent-block .sidebar-content, '
+            + '.sidebar-parent-top-block .sidebar-content'
+        ))];
+    }
+
+    function rememberSidebarStyle(element) {
+        if (styledSidebarElements.has(element)) return;
+        const previous = {};
+        for (const property of SIDEBAR_STYLE_PROPERTIES) {
+            previous[property] = {
+                value: element.style.getPropertyValue(property),
+                priority: typeof element.style.getPropertyPriority === 'function'
+                    ? element.style.getPropertyPriority(property)
+                    : '',
+            };
+        }
+        styledSidebarElements.set(element, previous);
+    }
+
+    function setSidebarStyles(element, values) {
+        rememberSidebarStyle(element);
+        for (const property of SIDEBAR_STYLE_PROPERTIES) {
+            if (!(property in values)) continue;
+            const value = values[property];
+            if (value === null || value === undefined || value === '') {
+                element.style.removeProperty(property);
+            } else {
+                // Обычный приоритет: инлайн-стиль перекрывает стили сайта,
+                // но пользовательский CSS с !important может его заменить.
+                element.style.setProperty(property, value, '');
+            }
+        }
+    }
+
+    function restoreSidebarStyles(element) {
+        const previous = styledSidebarElements.get(element);
+        if (!previous) return;
+        for (const property of SIDEBAR_STYLE_PROPERTIES) {
+            const saved = previous[property];
+            if (saved?.value) {
+                element.style.setProperty(property, saved.value, saved.priority || '');
+            } else {
+                element.style.removeProperty(property);
+            }
+        }
+        styledSidebarElements.delete(element);
+    }
+
+    function applySidebarBackground() {
+        const root = document.documentElement;
+        const head = document.head || document.documentElement;
+        let mode = normalizeSidebarBgPreset(settings.sidebarBgPreset);
+        const custom = normalizeCustomImage(settings.sidebarBgCustom);
+
+        if (mode === 'custom' && !custom) mode = 'solid';
+
+        const isImage = mode === 'park' || mode === 'aurora' || mode === 'custom';
+        root.classList.toggle('top-skip-sidebar-image', isImage);
+        root.classList.toggle('top-skip-sidebar-solid', mode === 'solid');
+
+        let style = document.getElementById(SIDEBAR_BG_STYLE_ID);
+        if (!style) {
+            style = document.createElement('style');
+            style.id = SIDEBAR_BG_STYLE_ID;
+            style.media = 'screen';
+            head.appendChild(style);
+        }
+
+        const color = normalizeHexColor(settings.sidebarBgColor);
+        const overlay = normalizePercent(settings.sidebarBgOverlay);
+        const sidebarTargets = [
+            'html.top-skip-sidebar-image .sidebar-parent-block .sidebar',
+            'html.top-skip-sidebar-image .sidebar-parent-top-block .sidebar',
+            'html.top-skip-sidebar-image .sidebar',
+        ];
+        const contentTargets = [
+            'html.top-skip-sidebar-image .sidebar-parent-block .sidebar .sidebar-content',
+            'html.top-skip-sidebar-image .sidebar-parent-top-block .sidebar .sidebar-content',
+            'html.top-skip-sidebar-image .sidebar-content',
+        ];
+
+        let css;
+        let sidebarStyles;
+        let contentStyles;
+        if (mode === 'solid') {
+            sidebarStyles = {
+                background: null,
+                'background-image': 'none',
+                'background-size': 'auto',
+                'background-position': '0% 0%',
+                'background-repeat': 'repeat',
+                'background-color': color,
+            };
+            contentStyles = { background: 'transparent' };
+            css = `
+html.top-skip-sidebar-solid .sidebar-parent-block .sidebar,
+html.top-skip-sidebar-solid .sidebar-parent-top-block .sidebar,
+html.top-skip-sidebar-solid .sidebar {
+    background-image: none !important;
+    background-color: ${color} !important;
+}
+
+html.top-skip-sidebar-solid .sidebar-parent-block .sidebar .sidebar-content,
+html.top-skip-sidebar-solid .sidebar-parent-top-block .sidebar .sidebar-content,
+html.top-skip-sidebar-solid .sidebar .sidebar-content {
+    background: transparent !important;
+}
+`;
+        } else {
+            const image = mode === 'custom' ? custom : getExtensionUrl(SIDEBAR_BG_FILES[mode]);
+            const imageUrl = cssImageUrl(image);
+            sidebarStyles = {
+                background: null,
+                'background-image': imageUrl,
+                'background-size': 'cover',
+                'background-position': 'center center',
+                'background-repeat': 'no-repeat',
+                'background-color': color,
+            };
+            contentStyles = { background: `rgba(10, 16, 24, ${overlay / 100})` };
+            css = `
+${sidebarTargets.join(',\n')} {
+    background-image: ${imageUrl} !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-color: ${color} !important;
+}
+
+${contentTargets.join(',\n')} {
+    background: rgba(10, 16, 24, ${overlay / 100}) !important;
+}
+`;
+        }
+
+        if (style.textContent !== css) style.textContent = css;
+        if (style.parentNode !== head) head.appendChild(style);
+
+        // Дублируем фон инлайн-стилями: так настройка не зависит от
+        // специфичности CSS сайта и порядка подключения стилей.
+        for (const element of getSidebarElements()) {
+            setSidebarStyles(element, sidebarStyles);
+        }
+        for (const element of getSidebarContentElements()) {
+            setSidebarStyles(element, contentStyles);
+        }
+
+        // Пользовательский CSS всегда должен оставаться последним.
+        const customStyle = document.getElementById(CUSTOM_THEME_STYLE_ID);
+        if (customStyle && customStyle.parentNode === head && head.lastElementChild !== customStyle) {
+            head.appendChild(customStyle);
+        }
+    }
+
+    function applyLogoReplacement() {
+        const requestedPreset = normalizeLogoPreset(settings.logoPreset);
+        const custom = normalizeCustomImage(settings.logoCustom);
+        let preset = requestedPreset;
+        if (preset === 'custom' && !custom) preset = 'site';
+
+        let replacement = '';
+        if (preset === 'custom') replacement = custom;
+        else if (preset === 'topskip') replacement = getExtensionUrl(LOGO_FILES.topskip);
+
+        const logos = document.querySelectorAll('.sidebar-header .mystat-img');
+        for (const logo of logos) {
+            if (!logo.dataset.topSkipLogoSrc) {
+                logo.dataset.topSkipLogoSrc = logo.getAttribute('src') || '';
+            }
+            if (!('topSkipLogoDisplay' in logo.dataset)) {
+                logo.dataset.topSkipLogoDisplay = logo.style.getPropertyValue('display') || '';
+                logo.dataset.topSkipLogoDisplayPriority = typeof logo.style.getPropertyPriority === 'function'
+                    ? logo.style.getPropertyPriority('display')
+                    : '';
+            }
+
+            const restoreDisplay = () => {
+                if (logo.dataset.topSkipLogoDisplay) {
+                    logo.style.setProperty(
+                        'display',
+                        logo.dataset.topSkipLogoDisplay,
+                        logo.dataset.topSkipLogoDisplayPriority || ''
+                    );
+                } else {
+                    logo.style.removeProperty('display');
+                }
+            };
+
+            const restoreOriginal = () => {
+                const original = logo.dataset.topSkipLogoSrc;
+                if (original && logo.getAttribute('src') !== original) {
+                    logo.setAttribute('src', original);
+                }
+                delete logo.dataset.topSkipLogo;
+                for (const prop of ['width', 'height', 'max-width', 'object-fit']) {
+                    logo.style.removeProperty(prop);
+                }
+                restoreDisplay();
+            };
+
+            if (preset === 'none') {
+                restoreOriginal();
+                logo.dataset.topSkipLogo = 'none';
+                logo.style.setProperty('display', 'none', 'important');
+                continue;
+            }
+
+            if (!replacement) {
+                restoreOriginal();
+                continue;
+            }
+
+            if (logo.getAttribute('src') !== replacement) {
+                logo.setAttribute('src', replacement);
+            }
+            logo.dataset.topSkipLogo = preset;
+            restoreDisplay();
+            logo.style.setProperty('width', '135px', 'important');
+            logo.style.setProperty('height', '57px', 'important');
+            logo.style.setProperty('max-width', '100%', 'important');
+            logo.style.setProperty('object-fit', 'contain', 'important');
+        }
+    }
+
+    function getExtensionUrl(path) {
+        try {
+            return api.runtime?.getURL ? api.runtime.getURL(path) : path;
+        } catch (_) {
+            return path;
+        }
+    }
+
+    function cssImageUrl(url) {
+        const safe = String(url || '')
+            .replace(/\\/g, '\\\\')
+            .replace(/"/g, '\\"')
+            .replace(/[\r\n]/g, '');
+        return `url("${safe}")`;
+    }
+
+    function applyCustomThemeCss() {
+        const head = document.head || document.documentElement;
+        let style = document.getElementById(CUSTOM_THEME_STYLE_ID);
+        const css = String(settings.customThemeCss || '').trim();
+
+        if (!css) {
+            style?.remove();
+            return;
+        }
+
+        if (!style) {
+            style = document.createElement('style');
+            style.id = CUSTOM_THEME_STYLE_ID;
+            style.media = 'screen';
+            style.textContent = css;
+            head.appendChild(style);
+            return;
+        }
+
+        if (style.textContent !== css) style.textContent = css;
+        if (style.parentNode !== head || style !== head.lastElementChild) {
+            head.appendChild(style);
+        }
+    }
 
     function clamp(value, min, max) {
         return Math.min(max, Math.max(min, value));
@@ -373,60 +823,87 @@
         return `rgb(${r}, ${g}, ${b})`;
     }
 
-    function darkenBackgroundColor(color) {
+    function getThemeProfile(preset) {
+        return THEME_PROFILES[preset] || THEME_PROFILES.midnight;
+    }
+
+    function darkenBackgroundColor(color, profile) {
         const hsl = rgbToHsl(color);
-        if (hsl.l <= 0.38) return null;
 
-        const neutral = hsl.s < 0.2;
-        const lightness = neutral
-            ? Math.min(0.24, 0.10 + (1 - hsl.l) * 0.55)
-            : Math.min(0.32, 0.10 + (1 - hsl.l) * 0.8);
-        const saturation = neutral
-            ? Math.min(hsl.s, 0.12)
-            : Math.min(0.7, hsl.s * 0.85);
+        // Светлые и нейтральные поверхности (карточки, панели) уводим в тёмные.
+        const neutral = hsl.s < 0.2 || hsl.l > 0.86;
+        if (neutral) {
+            if (hsl.l < 0.45) return null;
 
+            const lightness = Math.min(
+                profile.neutralBgMax,
+                profile.neutralBgBase + (1 - hsl.l) * profile.neutralBgFactor
+            );
+            const saturation = Math.min(hsl.s, profile.neutralBgSatCap);
+            return formatCssColor(hslToRgb(hsl.h, saturation, lightness), color.a);
+        }
+
+        // Цветные фоны сохраняют оттенок и насыщенность — без «выцветания».
+        if (hsl.l <= 0.16) return null;
+
+        const lightness = Math.max(
+            profile.colorBgMin,
+            Math.min(profile.colorBgMax, hsl.l * profile.colorBgFactor)
+        );
+        if (lightness >= hsl.l - 0.01) return null;
+
+        const saturation = Math.min(
+            profile.colorBgSatCap,
+            Math.max(hsl.s * profile.colorBgSatFactor, Math.min(hsl.s, 0.55))
+        );
         return formatCssColor(hslToRgb(hsl.h, saturation, lightness), color.a);
     }
 
-    function lightenTextColor(color) {
+    function lightenTextColor(color, profile) {
         const hsl = rgbToHsl(color);
 
-        // Обычный текст делаем чистым белым, без синеватого оттенка.
+        // Обычный текст делаем чисто белым, без синеватого оттенка.
         // Цветные акценты (ссылки, ошибки, статусы) оставляем цветными.
-        if (hsl.s < 0.3) {
-            return formatCssColor({ r: 255, g: 255, b: 255 }, color.a);
+        if (hsl.s < profile.textNeutralMinSat) {
+            const neutral = parseCssColor(profile.textNeutral) || { r: 255, g: 255, b: 255 };
+            return formatCssColor(neutral, color.a);
         }
 
         if (hsl.l >= 0.62) return null;
 
+        const [veryDark, dark, medium, light] = profile.textLightness;
         let lightness;
-        if (hsl.l < 0.15) lightness = 0.88;
-        else if (hsl.l < 0.35) lightness = 0.8;
-        else if (hsl.l < 0.5) lightness = 0.74;
-        else lightness = 0.68;
+        if (hsl.l < 0.15) lightness = veryDark;
+        else if (hsl.l < 0.35) lightness = dark;
+        else if (hsl.l < 0.5) lightness = medium;
+        else lightness = light;
 
         return formatCssColor(
-            hslToRgb(hsl.h, Math.min(0.8, hsl.s), lightness),
+            hslToRgb(hsl.h, Math.min(profile.colorBgSatCap, hsl.s * 1.04), lightness),
             color.a
         );
     }
 
-    function darkenBorderColor(color) {
+    function darkenBorderColor(color, profile) {
         const hsl = rgbToHsl(color);
         if (hsl.l <= 0.35) return null;
 
         return formatCssColor(
-            hslToRgb(hsl.h, Math.min(0.25, hsl.s * 0.4), 0.28),
+            hslToRgb(
+                hsl.h,
+                Math.min(profile.borderSatCap, hsl.s * profile.borderSatFactor),
+                profile.borderL
+            ),
             color.a
         );
     }
 
-    function lightenMaskColor(color) {
+    function lightenMaskColor(color, profile) {
         const hsl = rgbToHsl(color);
         if (hsl.l >= 0.55) return null;
 
         return formatCssColor(
-            hslToRgb(hsl.h, Math.min(0.6, hsl.s), 0.72),
+            hslToRgb(hsl.h, Math.min(profile.maskSatCap, hsl.s), profile.maskL),
             color.a
         );
     }
@@ -437,21 +914,21 @@
         return Boolean(mask && mask !== 'none');
     }
 
-    function transformColorProperty(property, value, style) {
+    function transformColorProperty(property, value, style, profile) {
         const color = parseCssColor(value);
         if (!color || color.a <= 0.02) return null;
 
         if (property === 'background-color') {
             return isMaskIcon(style)
-                ? lightenMaskColor(color)
-                : darkenBackgroundColor(color);
+                ? lightenMaskColor(color, profile)
+                : darkenBackgroundColor(color, profile);
         }
 
         if (property === 'color' || property === 'fill' || property === 'stroke') {
-            return lightenTextColor(color);
+            return lightenTextColor(color, profile);
         }
 
-        return darkenBorderColor(color);
+        return darkenBorderColor(color, profile);
     }
 
     function splitSelectorList(selector) {
@@ -507,7 +984,7 @@
         }).filter(Boolean).join(',\n');
     }
 
-    function transformDarkStyleRule(rule) {
+    function transformDarkStyleRule(rule, profile) {
         if (!rule.selectorText || !rule.style) return '';
 
         const declarations = [];
@@ -529,7 +1006,7 @@
             const value = style.getPropertyValue(property);
             if (!value) continue;
 
-            const transformed = transformColorProperty(property, value, style);
+            const transformed = transformColorProperty(property, value, style, profile);
             if (transformed) declarations.push(`${property}: ${transformed} !important;`);
         }
 
@@ -552,10 +1029,10 @@
             : '';
     }
 
-    function collectDarkThemeRules(rules, output) {
+    function collectDarkThemeRules(rules, output, profile) {
         for (const rule of rules) {
             if (rule.type === 1) {
-                const transformed = transformDarkStyleRule(rule);
+                const transformed = transformDarkStyleRule(rule, profile);
                 if (transformed) output.push(transformed);
                 continue;
             }
@@ -566,17 +1043,25 @@
             if (!header) continue;
 
             const inner = [];
-            collectDarkThemeRules(rule.cssRules, inner);
+            collectDarkThemeRules(rule.cssRules, inner, profile);
             if (inner.length) output.push(`${header} {\n${inner.join('\n')}\n}`);
         }
     }
 
-    function buildDarkThemeCss() {
+    function buildDarkThemeCss(preset) {
+        const profile = getThemeProfile(preset);
         const output = [];
 
         for (const sheet of document.styleSheets) {
             const ownerId = sheet.ownerNode?.id;
-            if (ownerId === DARK_THEME_STYLE_ID || ownerId === VISUAL_STYLE_ID) continue;
+            if (
+                ownerId === DARK_THEME_STYLE_ID
+                || ownerId === CUSTOM_THEME_STYLE_ID
+                || ownerId === SIDEBAR_BG_STYLE_ID
+                || ownerId === VISUAL_STYLE_ID
+            ) {
+                continue;
+            }
 
             let rules;
             try {
@@ -586,22 +1071,37 @@
                 continue;
             }
 
-            if (rules) collectDarkThemeRules(rules, output);
+            if (rules) collectDarkThemeRules(rules, output, profile);
         }
 
         // Фон страницы должен оставаться темнее карточек и панелей.
         output.push(`
 html.top-skip-dark-theme,
 html.top-skip-dark-theme body {
-    background-color: #0f141a !important;
+    background-color: ${profile.pageBg} !important;
 }
 
 html.top-skip-dark-theme body {
-    color: #ffffff !important;
+    color: ${profile.bodyText} !important;
 }
 `);
 
         return output.join('\n');
+    }
+
+    function getBuiltinThemeCss(preset) {
+        if (preset !== 'dark-reader') return '';
+
+        try {
+            const builtin = globalThis.TOP_SKIP_BUILTIN_THEME_CSS;
+            if (builtin && typeof builtin['dark-reader'] === 'string') {
+                return builtin['dark-reader'];
+            }
+        } catch (_) {
+            // Ниже используем запасной сгенерированный вариант.
+        }
+
+        return '';
     }
 
     function getDarkThemeStyle() {
@@ -618,21 +1118,37 @@ html.top-skip-dark-theme body {
             darkThemeBuildTimer = null;
         }
 
-        if (!settings.darkTheme) {
+        const preset = normalizeThemePreset(settings.themePreset);
+        if (!settings.darkTheme || preset === 'custom') {
             removeDarkThemeStyle();
+            applyCustomThemeCss();
             return;
         }
 
-        const css = buildDarkThemeCss();
-        let style = getDarkThemeStyle();
+        let css = '';
+        if (preset === 'dark-reader') {
+            css = getBuiltinThemeCss(preset) || buildDarkThemeCss('midnight');
+        } else {
+            css = buildDarkThemeCss(preset);
+        }
 
+        if (!css) {
+            removeDarkThemeStyle();
+            applyCustomThemeCss();
+            return;
+        }
+
+        let style = getDarkThemeStyle();
         if (!style) {
             style = document.createElement('style');
             style.id = DARK_THEME_STYLE_ID;
+            style.media = 'screen';
             (document.head || document.documentElement).appendChild(style);
         }
 
+        style.dataset.themePreset = preset;
         if (style.textContent !== css) style.textContent = css;
+        applyCustomThemeCss();
     }
 
     function scheduleDarkThemeRebuild(delay = 120) {
@@ -641,6 +1157,8 @@ html.top-skip-dark-theme body {
             return;
         }
 
+        if (!GENERATED_THEME_PRESETS.has(normalizeThemePreset(settings.themePreset))) return;
+
         if (darkThemeBuildTimer) clearTimeout(darkThemeBuildTimer);
         darkThemeBuildTimer = setTimeout(() => {
             darkThemeBuildTimer = null;
@@ -648,20 +1166,37 @@ html.top-skip-dark-theme body {
         }, delay);
     }
 
+    function isOwnThemeNode(node) {
+        const element = node?.nodeType === 1 ? node : node?.parentElement;
+        return Boolean(
+            element
+            && (
+                element.id === DARK_THEME_STYLE_ID
+                || element.id === CUSTOM_THEME_STYLE_ID
+                || element.id === SIDEBAR_BG_STYLE_ID
+                || element.id === VISUAL_STYLE_ID
+            )
+        );
+    }
+
     function startDarkThemeObserver() {
         if (darkThemeHeadObserver || !document.head) return;
 
         darkThemeHeadObserver = new MutationObserver((mutations) => {
             if (!settings.darkTheme) return;
+            if (!GENERATED_THEME_PRESETS.has(normalizeThemePreset(settings.themePreset))) return;
 
             let stylesChanged = false;
             for (const mutation of mutations) {
+                if (isOwnThemeNode(mutation.target)) continue;
+
                 if (mutation.target?.nodeName === 'STYLE') {
                     stylesChanged = true;
                     break;
                 }
 
                 for (const node of mutation.addedNodes) {
+                    if (isOwnThemeNode(node)) continue;
                     if (node.nodeName === 'STYLE' || node.nodeName === 'LINK') {
                         stylesChanged = true;
                         break;
@@ -836,12 +1371,10 @@ html.top-skip-dark-theme body {
         const body = document.body;
         if (!body) return;
 
-        document.documentElement.classList.toggle('top-skip-dark-theme', Boolean(settings.darkTheme));
-        if (settings.darkTheme) {
-            if (!getDarkThemeStyle()) scheduleDarkThemeRebuild(0);
-        } else {
-            removeDarkThemeStyle();
-        }
+        applyTheme();
+        applySidebarBackground();
+        applyLogoReplacement();
+
         body.classList.toggle('top-skip-block-ads', Boolean(settings.blockAds));
         body.classList.toggle('top-skip-remove-overdue', Boolean(settings.removeOverdue));
         body.classList.toggle('top-skip-hide-avatar', Boolean(settings.hideAvatar));
@@ -1438,6 +1971,8 @@ html.top-skip-dark-theme body {
         try {
             const stored = await storageGet({
                 ...DEFAULTS,
+                themePreset: null,
+                darkTheme: null,
                 availableSubjects: [],
                 availableSidebarItems: [],
             });

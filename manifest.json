@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Top Skip",
-  "version": "3.8",
+  "version": "4.0",
   "description": "Автоматическая оценка уроков в журнале Top Academy",
   "permissions": [
-    "storage"
+    "storage",
+    "unlimitedStorage"
   ],
   "host_permissions": [
     "https://journal.top-academy.ru/*"
@@ -24,9 +25,21 @@
         "https://journal.top-academy.ru/*"
       ],
       "js": [
+        "themes.js",
         "content.js"
       ],
       "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "images/sidebar/*",
+        "images/logo/*"
+      ],
+      "matches": [
+        "https://journal.top-academy.ru/*"
+      ]
     }
   ],
   "icons": {

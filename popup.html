@@ -7,142 +7,303 @@
 </head>
 <body>
     <div class="app">
-        <div class="header">
-            <div class="title">Top Skip</div>
-        </div>
-
-        <div class="section">
-            <div class="label">Оценка</div>
-            <div class="rating-group" role="radiogroup" aria-label="Оценка">
-                <!-- Порядок 5→1 нужен для подсветки звёзд через row-reverse -->
-                <input type="radio" name="rating" id="r5" value="5" checked>
-                <label for="r5" class="rating-btn" title="5">
-                    <svg viewBox="0 0 42 42" aria-hidden="true"><polygon points="0,15 12,12 21,0 30,12 41,15 32,27 33,42 21,36 7,42 9,28 0,15"></polygon></svg>
-                </label>
-
-                <input type="radio" name="rating" id="r4" value="4">
-                <label for="r4" class="rating-btn" title="4">
-                    <svg viewBox="0 0 42 42" aria-hidden="true"><polygon points="0,15 12,12 21,0 30,12 41,15 32,27 33,42 21,36 7,42 9,28 0,15"></polygon></svg>
-                </label>
-
-                <input type="radio" name="rating" id="r3" value="3">
-                <label for="r3" class="rating-btn" title="3">
-                    <svg viewBox="0 0 42 42" aria-hidden="true"><polygon points="0,15 12,12 21,0 30,12 41,15 32,27 33,42 21,36 7,42 9,28 0,15"></polygon></svg>
-                </label>
-
-                <input type="radio" name="rating" id="r2" value="2">
-                <label for="r2" class="rating-btn" title="2">
-                    <svg viewBox="0 0 42 42" aria-hidden="true"><polygon points="0,15 12,12 21,0 30,12 41,15 32,27 33,42 21,36 7,42 9,28 0,15"></polygon></svg>
-                </label>
-
-                <input type="radio" name="rating" id="r1" value="1">
-                <label for="r1" class="rating-btn" title="1">
-                    <svg viewBox="0 0 42 42" aria-hidden="true"><polygon points="0,15 12,12 21,0 30,12 41,15 32,27 33,42 21,36 7,42 9,28 0,15"></polygon></svg>
-                </label>
+        <header class="header">
+            <div class="header-left">
+                <h1 class="title">Top Skip</h1>
+                <span class="subtitle">v4.0</span>
             </div>
-        </div>
+            <div class="header-right">
+                <div class="status-indicator" id="status" title="Статус">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Активно</span>
+                </div>
+            </div>
+        </header>
 
-        <div class="section">
-            <label class="toggle-row" for="addComment">
-                <span class="toggle-copy">
-                    <span class="toggle-label">Оставлять комментарий</span>
-                    <span class="toggle-hint">Добавлять текст к оценке</span>
-                </span>
-                <input type="checkbox" role="switch" id="addComment">
-            </label>
-        </div>
+        <nav class="tabs" role="tablist" aria-label="Разделы настроек">
+            <button type="button" class="tab-btn active" id="tabGrades" data-tab="grades" role="tab" aria-selected="true">Оценки</button>
+            <button type="button" class="tab-btn" id="tabFilters" data-tab="filters" role="tab" aria-selected="false">Фильтры</button>
+            <button type="button" class="tab-btn" id="tabDesign" data-tab="design" role="tab" aria-selected="false">Дизайн</button>
+        </nav>
 
-        <div class="section">
-            <label class="label" for="commentText">Текст комментария</label>
-            <textarea id="commentText" rows="3" disabled placeholder="Введите текст..."></textarea>
-        </div>
+        <main class="content">
+            <section class="tab-content active" data-tab-content="grades" role="tabpanel">
+                <div class="card">
+                    <h2 class="card-title">Быстрая оценка</h2>
 
-        <div class="section">
-            <label class="toggle-row" for="enabled">
-                <span class="toggle-copy">
-                    <span class="toggle-label">Автоматически применять</span>
-                    <span class="toggle-hint">Ставить оценки и отправлять форму</span>
-                </span>
-                <input type="checkbox" role="switch" id="enabled" checked>
-            </label>
-        </div>
+                    <div class="rating-group" role="radiogroup" aria-label="Оценка">
+                        <input type="radio" name="rating" id="r5" value="5" checked>
+                        <label for="r5" class="rating-btn" title="5">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon></svg>
+                        </label>
 
-        <div class="section section-visual">
-            <div class="label">Визуальные фильтры</div>
+                        <input type="radio" name="rating" id="r4" value="4">
+                        <label for="r4" class="rating-btn" title="4">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon></svg>
+                        </label>
 
-            <label class="toggle-row" for="blockAds">
-                <span class="toggle-copy">
-                    <span class="toggle-label">Блокировать рекламу</span>
-                    <span class="toggle-hint">Скрывать баннеры</span>
-                </span>
-                <input type="checkbox" role="switch" id="blockAds">
-            </label>
+                        <input type="radio" name="rating" id="r3" value="3">
+                        <label for="r3" class="rating-btn" title="3">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon></svg>
+                        </label>
 
-            <label class="toggle-row" for="removeOverdue">
-                <span class="toggle-copy">
-                    <span class="toggle-label">Убрать просрочки</span>
-                    <span class="toggle-hint">Скрывать просроченные задания</span>
-                </span>
-                <input type="checkbox" role="switch" id="removeOverdue">
-            </label>
+                        <input type="radio" name="rating" id="r2" value="2">
+                        <label for="r2" class="rating-btn" title="2">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon></svg>
+                        </label>
 
-            <label class="toggle-row" for="hideAvatar">
-                <span class="toggle-copy">
-                    <span class="toggle-label">Скрыть аватар</span>
-                    <span class="toggle-hint">Убрать аватар ученика в верхней панели</span>
-                </span>
-                <input type="checkbox" role="switch" id="hideAvatar">
-            </label>
+                        <input type="radio" name="rating" id="r1" value="1">
+                        <label for="r1" class="rating-btn" title="1">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon></svg>
+                        </label>
+                    </div>
 
-            <label class="toggle-row" for="hideProfile">
-                <span class="toggle-copy">
-                    <span class="toggle-label">Скрыть имя и группу</span>
-                    <span class="toggle-hint">Убрать данные профиля из верхней панели</span>
-                </span>
-                <input type="checkbox" role="switch" id="hideProfile">
-            </label>
+                    <div class="field-group">
+                        <label class="toggle-row" for="addComment">
+                            <span class="toggle-copy">
+                                <span class="toggle-label">Оставлять комментарий</span>
+                                <span class="toggle-hint">Добавлять текст к оценке</span>
+                            </span>
+                            <input type="checkbox" role="switch" id="addComment">
+                        </label>
+                    </div>
 
-            <label class="toggle-row" for="hideHomeworkHelp">
-                <span class="toggle-copy">
-                    <span class="toggle-label">Скрыть помощь с ДЗ</span>
-                    <span class="toggle-hint">Убрать ссылку «Нужна помощь с домашним заданием?»</span>
-                </span>
-                <input type="checkbox" role="switch" id="hideHomeworkHelp">
-            </label>
+                    <div class="field-group">
+                        <label class="field-label" for="commentText">Текст комментария</label>
+                        <textarea id="commentText" rows="3" disabled placeholder="Введите текст..."></textarea>
+                    </div>
 
-            <p class="section-note">Только визуальные изменения: данные на сайте не меняются.</p>
-        </div>
+                    <div class="action-row">
+                        <label class="toggle-row compact" for="enabled">
+                            <span class="toggle-copy">
+                                <span class="toggle-label">Автоматически применять</span>
+                                <span class="toggle-hint">Ставить оценки и отправлять форму</span>
+                            </span>
+                            <input type="checkbox" role="switch" id="enabled" checked>
+                        </label>
+                    </div>
+                </div>
+            </section>
 
-        <div class="section">
-            <div class="label">Тема журнала</div>
+            <section class="tab-content" data-tab-content="filters" role="tabpanel">
+                <div class="card">
+                    <h2 class="card-title">Визуальные фильтры</h2>
+                    <p class="card-desc">Только визуальные изменения: данные на сайте не меняются.</p>
 
-            <label class="toggle-row" for="darkTheme">
-                <span class="toggle-copy">
-                    <span class="toggle-label">Тёмная тема</span>
-                    <span class="toggle-hint">Перекрашивать интерфейс журнала в тёмные тона</span>
-                </span>
-                <input type="checkbox" role="switch" id="darkTheme">
-            </label>
-        </div>
+                    <div class="toggles-list">
+                        <label class="toggle-row" for="blockAds">
+                            <span class="toggle-copy">
+                                <span class="toggle-label">Скрыть рекламу</span>
+                                <span class="toggle-hint">Скрывать истории, баннеры, рекламные ссылки и логотипы</span>
+                            </span>
+                            <input type="checkbox" role="switch" id="blockAds">
+                        </label>
 
-        <div class="section">
-            <div class="label">Скрываемые предметы</div>
-            <p class="list-hint">Отметьте предметы, которые нужно скрыть в фильтре.</p>
-            <div class="option-list" id="subjectList" aria-label="Скрываемые предметы"></div>
-            <p class="list-empty" id="subjectEmpty">
-                Откройте фильтр по предметам на странице журнала, чтобы загрузить список.
-            </p>
-        </div>
+                        <label class="toggle-row" for="removeOverdue">
+                            <span class="toggle-copy">
+                                <span class="toggle-label">Убрать просрочки</span>
+                                <span class="toggle-hint">Скрывать просроченные задания</span>
+                            </span>
+                            <input type="checkbox" role="switch" id="removeOverdue">
+                        </label>
 
-        <div class="section">
-            <div class="label">Скрыть разделы меню</div>
-            <p class="list-hint">Отметьте разделы бокового меню, которые нужно скрыть.</p>
-            <div class="option-list" id="sidebarList" aria-label="Скрываемые разделы меню"></div>
-            <p class="list-empty" id="sidebarEmpty">
-                Откройте журнал, чтобы загрузить список разделов.
-            </p>
-        </div>
+                        <label class="toggle-row" for="hideAvatar">
+                            <span class="toggle-copy">
+                                <span class="toggle-label">Скрыть аватар</span>
+                                <span class="toggle-hint">Убрать аватар ученика в верхней панели</span>
+                            </span>
+                            <input type="checkbox" role="switch" id="hideAvatar">
+                        </label>
 
+                        <label class="toggle-row" for="hideProfile">
+                            <span class="toggle-copy">
+                                <span class="toggle-label">Скрыть имя и группу</span>
+                                <span class="toggle-hint">Убрать данные профиля из верхней панели</span>
+                            </span>
+                            <input type="checkbox" role="switch" id="hideProfile">
+                        </label>
+
+                        <label class="toggle-row" for="hideHomeworkHelp">
+                            <span class="toggle-copy">
+                                <span class="toggle-label">Скрыть помощь с ДЗ</span>
+                                <span class="toggle-hint">Убрать ссылку «Нужна помощь с домашним заданием?»</span>
+                            </span>
+                            <input type="checkbox" role="switch" id="hideHomeworkHelp">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Скрываемые предметы</h2>
+                    <p class="card-desc">Отметьте предметы, которые нужно скрыть в фильтре.</p>
+                    <div class="option-list" id="subjectList" aria-label="Скрываемые предметы"></div>
+                    <p class="list-empty" id="subjectEmpty">
+                        Откройте фильтр по предметам на странице журнала, чтобы загрузить список.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Скрыть разделы меню</h2>
+                    <p class="card-desc">Отметьте разделы бокового меню, которые нужно скрыть.</p>
+                    <div class="option-list" id="sidebarList" aria-label="Скрываемые разделы меню"></div>
+                    <p class="list-empty" id="sidebarEmpty">
+                        Откройте журнал, чтобы загрузить список разделов.
+                    </p>
+                </div>
+            </section>
+
+            <section class="tab-content" data-tab-content="design" role="tabpanel">
+                <div class="card">
+                    <h2 class="card-title">Тема журнала</h2>
+
+                    <div class="field-group">
+                        <label class="field-label" for="themePreset">Выбор темы</label>
+                        <select id="themePreset">
+                            <option value="none">Светлая</option>
+                            <option value="dark-reader">Тёмная</option>
+                            <option value="custom">Своя тема</option>
+                            <optgroup label="Сохранённые темы" id="savedThemesGroup"></optgroup>
+                        </select>
+                        <p class="field-note" id="themeHint"></p>
+                    </div>
+
+                    <div class="theme-css-panel" id="themeCssPanel">
+                        <label class="field-label" id="customCssLabel" for="customThemeCss">CSS темы</label>
+                        <textarea id="customThemeCss" class="code-input" rows="5" spellcheck="false" placeholder="Вставьте CSS-код темы..."></textarea>
+                        <div class="field-actions">
+                            <span class="auto-apply-note">Применяется автоматически</span>
+                            <button type="button" class="text-button" id="clearCustomCss">Очистить CSS</button>
+                        </div>
+                        <p class="field-note" id="customCssNote"></p>
+                    </div>
+
+                    <div class="save-panel">
+                        <label class="field-label" for="themeName">Название темы</label>
+                        <input type="text" id="themeName" maxlength="40" placeholder="Например, Моя тёмная">
+                        <div class="field-actions">
+                            <button type="button" class="btn btn-primary" id="saveTheme">Сохранить тему</button>
+                            <button type="button" class="text-button" id="deleteTheme" hidden>Удалить</button>
+                        </div>
+                        <p class="field-note" id="themeStatus"></p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Фон бокового меню</h2>
+
+                    <div class="field-group">
+                        <label class="field-label" for="sidebarBgPreset">Фон</label>
+                        <select id="sidebarBgPreset">
+                            <option value="solid">Сплошной цвет</option>
+                            <option value="park">Frutiger Aero</option>
+                            <option value="aurora">Аврора</option>
+                            <option value="custom">Свой фон</option>
+                            <optgroup label="Сохранённые фоны" id="savedSidebarBgsGroup"></optgroup>
+                        </select>
+                    </div>
+
+                    <div class="picker-panel" id="sidebarSolidPanel" hidden>
+                        <div class="field-group">
+                            <label class="field-label" for="sidebarBgColor">Цвет панели</label>
+                            <input type="text" id="sidebarBgColor" class="color-hex-input" maxlength="7" spellcheck="false" placeholder="#1b2a3a">
+                            <div class="color-swatches" id="sidebarColorSwatches" aria-label="Быстрый выбор цвета">
+                                <button type="button" class="color-swatch" data-color="#1b2a3a" style="background:#1b2a3a" title="#1b2a3a" aria-label="#1b2a3a"></button>
+                                <button type="button" class="color-swatch" data-color="#0f172a" style="background:#0f172a" title="#0f172a" aria-label="#0f172a"></button>
+                                <button type="button" class="color-swatch" data-color="#111827" style="background:#111827" title="#111827" aria-label="#111827"></button>
+                                <button type="button" class="color-swatch" data-color="#1f2937" style="background:#1f2937" title="#1f2937" aria-label="#1f2937"></button>
+                                <button type="button" class="color-swatch" data-color="#2d3748" style="background:#2d3748" title="#2d3748" aria-label="#2d3748"></button>
+                                <button type="button" class="color-swatch" data-color="#14532d" style="background:#14532d" title="#14532d" aria-label="#14532d"></button>
+                                <button type="button" class="color-swatch" data-color="#3b1d3a" style="background:#3b1d3a" title="#3b1d3a" aria-label="#3b1d3a"></button>
+                                <button type="button" class="color-swatch" data-color="#4a1d1d" style="background:#4a1d1d" title="#4a1d1d" aria-label="#4a1d1d"></button>
+                                <button type="button" class="color-swatch" data-color="#000000" style="background:#000000" title="#000000" aria-label="#000000"></button>
+                            </div>
+                            <p class="field-note">Введите HEX-цвет или выберите готовый оттенок — цвет применяется сразу.</p>
+                        </div>
+                    </div>
+
+                    <div class="picker-panel" id="sidebarCustomPanel" hidden>
+                        <div class="paste-zone" id="sidebarPasteZone" tabindex="0" role="button" aria-label="Вставить изображение фона из буфера">
+                            <span class="paste-zone-title">Вставьте изображение фона</span>
+                            <span class="paste-zone-hint">Скопируйте картинку и нажмите Ctrl+V</span>
+                            <span class="paste-zone-hint">или перетащите файл сюда</span>
+                        </div>
+                        <label class="file-picker-btn">
+                            <input type="file" id="sidebarCustomFile" accept="image/*" class="visually-hidden">
+                            <span class="btn btn-secondary">Выбрать файл</span>
+                        </label>
+                        <p class="field-note" id="sidebarBgStatus"></p>
+                        <p class="field-note">Если в LibreWolf/Firefox окно закрывается при выборе файла, используйте зону вставки выше (Ctrl+V).</p>
+                    </div>
+
+                    <div class="picker-panel" id="sidebarBgSavePanel" hidden>
+                        <div class="field-group">
+                            <label class="field-label" for="sidebarBgName">Название фона</label>
+                            <input type="text" id="sidebarBgName" maxlength="40" placeholder="Например, Мой фон">
+                            <div class="field-actions">
+                                <button type="button" class="btn btn-primary" id="saveSidebarBg">Сохранить фон</button>
+                            </div>
+                            <p class="field-note" id="sidebarBgSaveStatus"></p>
+                        </div>
+                    </div>
+
+                    <div class="picker-panel" id="sidebarBgSavedPanel" hidden>
+                        <p class="field-note" id="sidebarBgSavedInfo"></p>
+                        <div class="field-actions">
+                            <button type="button" class="text-button" id="deleteSidebarBg">Удалить сохранённый фон</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Логотип в меню</h2>
+
+                    <div class="field-group">
+                        <label class="field-label" for="logoPreset">Логотип</label>
+                        <select id="logoPreset">
+                            <option value="topskip">Top Skip</option>
+                            <option value="site">Оригинал</option>
+                            <option value="none">Без лого</option>
+                            <option value="custom">Свой логотип</option>
+                            <optgroup label="Сохранённые логотипы" id="savedLogosGroup"></optgroup>
+                        </select>
+                    </div>
+
+                    <div class="picker-panel" id="logoCustomPanel" hidden>
+                        <div class="paste-zone" id="logoPasteZone" tabindex="0" role="button" aria-label="Вставить логотип из буфера">
+                            <span class="paste-zone-title">Вставьте изображение логотипа</span>
+                            <span class="paste-zone-hint">Скопируйте картинку и нажмите Ctrl+V</span>
+                            <span class="paste-zone-hint">или перетащите файл сюда</span>
+                        </div>
+                        <label class="file-picker-btn">
+                            <input type="file" id="logoCustomFile" accept="image/*" class="visually-hidden">
+                            <span class="btn btn-secondary">Выбрать файл</span>
+                        </label>
+                        <p class="field-note" id="logoStatus"></p>
+                        <p class="field-note">Если окно закрывается при выборе файла, используйте зону вставки выше (Ctrl+V).</p>
+                    </div>
+
+                    <div class="picker-panel" id="logoSavePanel" hidden>
+                        <div class="field-group">
+                            <label class="field-label" for="logoName">Название логотипа</label>
+                            <input type="text" id="logoName" maxlength="40" placeholder="Например, Мой логотип">
+                            <div class="field-actions">
+                                <button type="button" class="btn btn-primary" id="saveLogo">Сохранить логотип</button>
+                            </div>
+                            <p class="field-note" id="logoSaveStatus"></p>
+                        </div>
+                    </div>
+
+                    <div class="picker-panel" id="logoSavedPanel" hidden>
+                        <p class="field-note" id="logoSavedInfo"></p>
+                        <div class="field-actions">
+                            <button type="button" class="text-button" id="deleteLogo">Удалить сохранённый логотип</button>
+                        </div>
+                    </div>
+
+                    <p class="field-note">Логотип находится вверху бокового меню и виден при его раскрытии.</p>
+                </div>
+            </section>
+        </main>
     </div>
 
     <script src="popup.js"></script>
