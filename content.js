@@ -286,8 +286,7 @@
         body.top-skip-block-ads img[src*="my-class-logo"],
         body.top-skip-block-ads img[src*="max-logo-2025"],
         body.top-skip-block-ads a:has(> img[src*="my-class-logo"]),
-        body.top-skip-block-ads a:has(> img[src*="max-logo-2025"]),
-        body.top-skip-block-ads .sidebar .shop-nav-link {
+        body.top-skip-block-ads a:has(> img[src*="max-logo-2025"]) {
             display: none !important;
         }
 
