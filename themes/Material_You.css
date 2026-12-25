@@ -1,0 +1,866 @@
+/*Тема Material You*/
+
+/* Цветовая схема и переменные */
+html.top-skip-dark-theme {
+    color-scheme: dark;
+    --m3-bg: #121318;
+    --m3-surface-low: #1a1b21;
+    --m3-surface: #1e1f26;
+    --m3-surface-high: #282931;
+    --m3-surface-highest: #33343d;
+    --m3-primary: #b8c5fe;
+    --m3-on-primary: #1c2c61;
+    --m3-secondary-container: #3d4665;
+    --m3-on-secondary-container: #dbe1ff;
+    --m3-tertiary-container: #5b3d59;
+    --m3-on-tertiary-container: #ffd7f6;
+    --m3-danger: #af1334;
+    --m3-on-danger: #ffffff;
+    --m3-text: #e3e2e9;
+    --m3-text-muted: #c4c6d0;
+    --m3-outline: #8e9099;
+    --m3-outline-variant: #44464f;
+    --m3-radius-card: 24px;
+    --m3-radius-panel: 20px;
+    --m3-radius-pill: 9999px;
+}
+
+/* Общий фон и базовый текст */
+html.top-skip-dark-theme,
+html.top-skip-dark-theme body,
+html.top-skip-dark-theme .wrap,
+html.top-skip-dark-theme .wrapper,
+html.top-skip-dark-theme app-root,
+html.top-skip-dark-theme ng-component,
+html.top-skip-dark-theme .main-panel,
+html.top-skip-dark-theme .content,
+html.top-skip-dark-theme .container-fluid {
+    background-image: none !important;
+    background-color: var(--m3-bg) !important;
+    color: var(--m3-text) !important;
+}
+
+/* === Боковое меню === */
+html.top-skip-dark-theme .sidebar-parent-block .sidebar,
+html.top-skip-dark-theme .sidebar-parent-block .sidebar.active,
+html.top-skip-dark-theme .sidebar-parent-top-block .sidebar {
+    background-image: none !important;
+    background-color: var(--m3-surface-low) !important;
+    border-right: 1px solid var(--m3-outline-variant) !important;
+}
+
+html.top-skip-dark-theme .sidebar-parent-block .sidebar .sidebar-content,
+html.top-skip-dark-theme .sidebar-parent-top-block .sidebar .sidebar-content,
+html.top-skip-dark-theme .sidebar-nav,
+html.top-skip-dark-theme .sidebar-nav ul {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+html.top-skip-dark-theme .sidebar [class*="sub"],
+html.top-skip-dark-theme .sidebar [class*="drop"],
+html.top-skip-dark-theme .sidebar [class*="menu"],
+html.top-skip-dark-theme .sidebar [class*="panel"],
+html.top-skip-dark-theme .sidebar [class*="list"],
+html.top-skip-dark-theme .sidebar [class*="collapse"],
+html.top-skip-dark-theme .sidebar-parent-block [class*="sub"],
+html.top-skip-dark-theme .sidebar-parent-block [class*="drop"],
+html.top-skip-dark-theme .sidebar-parent-block [class*="panel"] {
+    background-image: none !important;
+    background-color: var(--m3-surface-high) !important;
+    color: var(--m3-text) !important;
+    border-color: var(--m3-outline-variant) !important;
+}
+
+html.top-skip-dark-theme .sidebar-header {
+    background-color: transparent !important;
+    border-bottom: 1px solid var(--m3-outline-variant) !important;
+}
+
+html.top-skip-dark-theme .sidebar-nav li {
+    background-color: transparent !important;
+    margin: 4px 10px !important;
+    border-radius: var(--m3-radius-pill) !important;
+    transition: background-color 0.2s ease !important;
+}
+
+html.top-skip-dark-theme .sidebar-nav li > a,
+html.top-skip-dark-theme .sidebar-nav li > div,
+html.top-skip-dark-theme .sidebar-nav li > button {
+    background-color: transparent !important;
+    color: var(--m3-text-muted) !important;
+    border-radius: var(--m3-radius-pill) !important;
+}
+
+html.top-skip-dark-theme .sidebar-nav li .side-text {
+    background-color: transparent !important;
+    color: inherit !important;
+}
+
+html.top-skip-dark-theme .sidebar-nav li:hover,
+html.top-skip-dark-theme .sidebar-nav li > a:hover,
+html.top-skip-dark-theme .sidebar-nav li > div:hover {
+    background-color: var(--m3-surface-high) !important;
+    color: var(--m3-text) !important;
+}
+
+/* Активный пункт бокового меню */
+html.top-skip-dark-theme .sidebar-nav li.active,
+html.top-skip-dark-theme .sidebar-nav li.active > a,
+html.top-skip-dark-theme .sidebar-nav li.active > div,
+html.top-skip-dark-theme .sidebar-nav li > a.active,
+html.top-skip-dark-theme .sidebar-nav li.homeworks-item > a.active {
+    background-color: var(--m3-secondary-container) !important;
+    color: #b8c5fe !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-weight: 700 !important;
+}
+
+html.top-skip-dark-theme .sidebar-nav li.active > a .side-text,
+html.top-skip-dark-theme .sidebar-nav li > a.active .side-text,
+html.top-skip-dark-theme .sidebar-nav li.homeworks-item > a.active .side-text {
+    color: #b8c5fe !important;
+}
+
+html.top-skip-dark-theme .sidebar-nav li.active > a::before,
+html.top-skip-dark-theme .sidebar-nav li.active > a::after,
+html.top-skip-dark-theme .sidebar-nav li > a.active::before,
+html.top-skip-dark-theme .sidebar-nav li > a.active::after,
+html.top-skip-dark-theme .sidebar-nav li.homeworks-item > a.active::before,
+html.top-skip-dark-theme .sidebar-nav li.homeworks-item > a.active::after,
+html.top-skip-dark-theme .sidebar-nav li.active > a i,
+html.top-skip-dark-theme .sidebar-nav li > a.active i {
+    color: #b8c5fe !important;
+    filter: brightness(0) saturate(100%) invert(80%) sepia(24%) saturate(1350%) hue-rotate(196deg) brightness(102%) contrast(99%) !important;
+}
+
+/* Счётчики в меню */
+html.top-skip-dark-theme .sidebar-nav .badge-counter,
+html.top-skip-dark-theme .badge-counter,
+html.top-skip-dark-theme .top-panel .badge,
+html.top-skip-dark-theme .top-panel [class="count"],
+html.top-skip-dark-theme .top-panel [class*="badge"],
+html.top-skip-dark-theme .count-expired {
+    background-color: var(--m3-danger) !important;
+    color: var(--m3-on-danger) !important;
+    border-radius: var(--m3-radius-pill) !important;
+    border: none !important;
+}
+
+html.top-skip-dark-theme .sidebar-nav .close-hover {
+    background-color: var(--m3-surface-highest) !important;
+    color: var(--m3-text) !important;
+    border: 1px solid var(--m3-outline-variant) !important;
+    border-radius: var(--m3-radius-pill) !important;
+}
+
+html.top-skip-dark-theme .sidebar-nav ul ul,
+html.top-skip-dark-theme .sidebar-nav .collapse,
+html.top-skip-dark-theme .sidebar-nav .collapsing,
+html.top-skip-dark-theme .sidebar-nav .sub-menu,
+html.top-skip-dark-theme .sidebar-nav li ul {
+    background-color: var(--m3-surface-high) !important;
+    border-radius: var(--m3-radius-panel) !important;
+    padding: 4px 0 !important;
+    margin: 4px 0 !important;
+}
+
+html.top-skip-dark-theme .sidebar-nav ul ul li:hover,
+html.top-skip-dark-theme .sidebar-nav ul ul li > a:hover {
+    background-color: var(--m3-surface-highest) !important;
+    color: var(--m3-text) !important;
+}
+
+/* === Верхняя панель === */
+html.top-skip-dark-theme .top-panel {
+    background-color: var(--m3-surface-low) !important;
+    color: var(--m3-text) !important;
+    border-bottom: 1px solid var(--m3-outline-variant) !important;
+    box-shadow: none !important;
+}
+
+html.top-skip-dark-theme .top-panel__profile-name {
+    color: var(--m3-text) !important;
+}
+
+html.top-skip-dark-theme .top-panel__avatar {
+    border-radius: var(--m3-radius-pill) !important;
+    border: 2px solid var(--m3-primary) !important;
+}
+
+/* === Контейнеры домашних заданий === */
+html.top-skip-dark-theme .homeworks-section,
+html.top-skip-dark-theme .items-homework,
+html.top-skip-dark-theme hw-item,
+html.top-skip-dark-theme .item-container {
+    background-color: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+html.top-skip-dark-theme hw-item > p .link.active-counter,
+html.top-skip-dark-theme .link.active-counter {
+    background-color: var(--m3-surface-highest) !important;
+    color: var(--m3-text) !important;
+    border: 1px solid var(--m3-outline-variant) !important;
+    border-radius: var(--m3-radius-pill) !important;
+    padding: 7px 17px !important;
+    font-weight: 600 !important;
+}
+
+html.top-skip-dark-theme hw-item > p .link.active-counter span,
+html.top-skip-dark-theme .link.active-counter span {
+    color: var(--m3-text) !important;
+}
+
+html.top-skip-dark-theme .homework-item {
+    background-color: var(--m3-surface) !important;
+    color: var(--m3-text) !important;
+    border: 1px solid var(--m3-outline-variant) !important;
+    border-radius: var(--m3-radius-card) !important;
+    box-shadow: none !important;
+    background-clip: padding-box !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+}
+
+html.top-skip-dark-theme .homework-item::before,
+html.top-skip-dark-theme .homework-item::after,
+html.top-skip-dark-theme .homework-item .item,
+html.top-skip-dark-theme .homework-item .item::before,
+html.top-skip-dark-theme .homework-item .item::after,
+html.top-skip-dark-theme .homework-item .item-header,
+html.top-skip-dark-theme .homework-item .item-header::before,
+html.top-skip-dark-theme .homework-item .item-header::after,
+html.top-skip-dark-theme .homework-item .item-image,
+html.top-skip-dark-theme .homework-item .item-footer,
+html.top-skip-dark-theme .homework-item .status0,
+html.top-skip-dark-theme .homework-item .status1,
+html.top-skip-dark-theme .homework-item .status2,
+html.top-skip-dark-theme .homework-item .status3 {
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+html.top-skip-dark-theme .homework-item .on-hover.with-text-homework {
+    background-color: var(--m3-surface-high) !important;
+    border-radius: calc(var(--m3-radius-card) - 2px) !important;
+    border: none !important;
+}
+
+html.top-skip-dark-theme .homework-item:hover {
+    background-color: var(--m3-surface-high) !important;
+    border-color: var(--m3-outline) !important;
+}
+
+/* Задания на проверке (жёлтый акцент, ненавязчивый) */
+html.top-skip-dark-theme .homework-item:has(.status2) {
+    background-color: rgba(227, 194, 21, 0.06) !important;
+    border: 1px solid rgba(227, 194, 21, 0.25) !important;
+}
+
+/* Просроченные задания (красный акцент, ненавязчивый) */
+html.top-skip-dark-theme .homework-item:has(.count-expired),
+html.top-skip-dark-theme .homework-item:has(.item-footer p:not(.item-footer-title)) {
+    background-color: rgba(175, 19, 52, 0.08) !important;
+    border: 1px solid rgba(175, 19, 52, 0.3) !important;
+}
+
+/* === Общие карточки сайта === */
+html.top-skip-dark-theme .card,
+html.top-skip-dark-theme .panel,
+html.top-skip-dark-theme .well,
+html.top-skip-dark-theme .stories__item {
+    background-color: var(--m3-surface) !important;
+    color: var(--m3-text) !important;
+    border: 1px solid var(--m3-outline-variant) !important;
+    border-radius: var(--m3-radius-card) !important;
+    box-shadow: none !important;
+}
+
+html.top-skip-dark-theme .badge,
+html.top-skip-dark-theme .label {
+    background-color: var(--m3-danger) !important;
+    color: var(--m3-on-danger) !important;
+    border-radius: var(--m3-radius-pill) !important;
+    border: none !important;
+}
+
+html.top-skip-dark-theme .show-more {
+    background-color: var(--m3-secondary-container) !important;
+    color: var(--m3-on-secondary-container) !important;
+    border-radius: var(--m3-radius-pill) !important;
+    padding: 10px 24px !important;
+    font-weight: 600 !important;
+}
+
+/* === Таблицы === */
+html.top-skip-dark-theme table,
+html.top-skip-dark-theme .table {
+    background-color: var(--m3-surface) !important;
+    color: var(--m3-text) !important;
+    border-radius: var(--m3-radius-panel) !important;
+    border-color: var(--m3-outline-variant) !important;
+}
+
+html.top-skip-dark-theme th,
+html.top-skip-dark-theme td {
+    background-color: transparent !important;
+    color: var(--m3-text) !important;
+    border-color: var(--m3-outline-variant) !important;
+}
+
+html.top-skip-dark-theme thead th {
+    background-color: var(--m3-surface-high) !important;
+    color: var(--m3-on-secondary-container) !important;
+}
+
+html.top-skip-dark-theme tbody tr:hover {
+    background-color: var(--m3-surface-high) !important;
+}
+
+/* === Ссылки === */
+html.top-skip-dark-theme a,
+html.top-skip-dark-theme .link {
+    color: var(--m3-primary) !important;
+}
+
+html.top-skip-dark-theme a:hover,
+html.top-skip-dark-theme .link:hover {
+    color: var(--m3-on-secondary-container) !important;
+}
+
+/* Активные счётчики фильтров */
+html.top-skip-dark-theme p > span.link.active-counter:nth-child(2) {
+    background-color: rgba(175, 19, 52, 0.25) !important;
+    color: #ffb3c1 !important;
+    border: 1px solid #af1334 !important;
+}
+
+html.top-skip-dark-theme p > span.link.active-counter:nth-child(3) {
+    background-color: rgba(227, 194, 21, 0.25) !important;
+    color: #fff59d !important;
+    border: 1px solid #e3c215 !important;
+}
+
+/* === Кнопки-капсулы Material 3 === */
+html.top-skip-dark-theme button:not(.close-btn),
+html.top-skip-dark-theme .btn,
+html.top-skip-dark-theme input[type="button"],
+html.top-skip-dark-theme input[type="submit"] {
+    background-color: var(--m3-primary) !important;
+    color: var(--m3-on-primary) !important;
+    border: none !important;
+    border-radius: var(--m3-radius-pill) !important;
+    padding: 10px 22px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+    transition: background-color 0.2s ease, opacity 0.2s ease !important;
+}
+
+html.top-skip-dark-theme button:not(.close-btn):hover,
+html.top-skip-dark-theme .btn:hover,
+html.top-skip-dark-theme input[type="button"]:hover,
+html.top-skip-dark-theme input[type="submit"]:hover {
+    background-color: var(--m3-on-secondary-container) !important;
+    color: var(--m3-on-primary) !important;
+}
+
+html.top-skip-dark-theme button:disabled,
+html.top-skip-dark-theme .btn:disabled,
+html.top-skip-dark-theme button[disabled],
+html.top-skip-dark-theme .btn[disabled] {
+    background-color: var(--m3-surface-highest) !important;
+    color: var(--m3-outline) !important;
+    opacity: 0.7 !important;
+}
+
+html.top-skip-dark-theme .close-btn {
+    background-color: var(--m3-surface-high) !important;
+    color: var(--m3-text) !important;
+    border-radius: var(--m3-radius-pill) !important;
+    border: 1px solid var(--m3-outline-variant) !important;
+}
+
+/* === Поля ввода и выпадающие списки === */
+html.top-skip-dark-theme input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),
+html.top-skip-dark-theme textarea,
+html.top-skip-dark-theme select,
+html.top-skip-dark-theme .ng-select .ng-select-container {
+    background-color: var(--m3-surface-high) !important;
+    color: var(--m3-text) !important;
+    border: 1px solid var(--m3-outline) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+}
+
+html.top-skip-dark-theme .ng-select .ng-value {
+    background-color: var(--m3-secondary-container) !important;
+    color: var(--m3-on-secondary-container) !important;
+    border-radius: var(--m3-radius-pill) !important;
+    padding: 2px 10px !important;
+}
+
+html.top-skip-dark-theme input:focus-visible,
+html.top-skip-dark-theme textarea:focus-visible,
+html.top-skip-dark-theme select:focus-visible,
+html.top-skip-dark-theme button:focus-visible,
+html.top-skip-dark-theme a:focus-visible {
+    outline: 2px solid var(--m3-primary) !important;
+    outline-offset: 2px !important;
+}
+
+html.top-skip-dark-theme ::placeholder {
+    color: var(--m3-text-muted) !important;
+    opacity: 0.85 !important;
+}
+
+html.top-skip-dark-theme .ng-dropdown-panel {
+    background-color: var(--m3-surface-high) !important;
+    color: var(--m3-text) !important;
+    border: 1px solid var(--m3-outline-variant) !important;
+    border-radius: var(--m3-radius-panel) !important;
+    box-shadow: none !important;
+}
+
+html.top-skip-dark-theme .ng-option {
+    background-color: transparent !important;
+    color: var(--m3-text) !important;
+    border-radius: var(--m3-radius-pill) !important;
+    margin: 2px 6px !important;
+}
+
+html.top-skip-dark-theme .ng-option-label {
+    color: var(--m3-text) !important;
+}
+
+html.top-skip-dark-theme .ng-option.ng-option-marked,
+html.top-skip-dark-theme .ng-option:hover {
+    background-color: var(--m3-surface-highest) !important;
+}
+
+html.top-skip-dark-theme .ng-option.ng-option-selected {
+    background-color: var(--m3-secondary-container) !important;
+    color: var(--m3-on-secondary-container) !important;
+}
+
+/* === Модальные окна === */
+html.top-skip-dark-theme .modal-content,
+html.top-skip-dark-theme .announcement-modal,
+html.top-skip-dark-theme .info-content,
+html.top-skip-dark-theme .info-comment {
+    background-color: var(--m3-surface-high) !important;
+    color: var(--m3-text) !important;
+    border: 1px solid var(--m3-outline-variant) !important;
+    border-radius: 28px !important;
+    box-shadow: none !important;
+}
+
+html.top-skip-dark-theme .modal-title {
+    color: var(--m3-text) !important;
+}
+
+html.top-skip-dark-theme .modal-header,
+html.top-skip-dark-theme .modal-footer {
+    border-color: var(--m3-outline-variant) !important;
+}
+
+/* === Модальное окно загрузки домашнего задания (ИЗОЛИРОВАННЫЕ СТИЛИ) === */
+
+html.top-skip-dark-theme .modal-content hw-upload-homework {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+}
+
+/* Обёртка контента */
+html.top-skip-dark-theme hw-upload-homework .text-homework-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 24px !important;
+    padding: 24px !important;
+}
+
+/* Заголовок модалки */
+html.top-skip-dark-theme hw-upload-homework .text-homework-title {
+    color: var(--m3-text) !important;
+    font-size: 1.5rem !important;
+    font-weight: 600 !important;
+    margin: 0 0 8px 0 !important;
+    text-align: center !important;
+    padding: 0 !important;
+}
+
+/* Зона загрузки файлов */
+html.top-skip-dark-theme hw-upload-homework .drop-zone {
+    background-color: var(--m3-surface) !important;
+    border: 2px dashed var(--m3-outline) !important;
+    border-radius: var(--m3-radius-card) !important;
+    padding: 32px 24px !important;
+    text-align: center !important;
+    transition: border-color 0.2s ease, background-color 0.2s ease !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .drop-zone:hover {
+    border-color: var(--m3-primary) !important;
+    background-color: rgba(184, 197, 254, 0.05) !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .drop-zone .content {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 12px !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .drop-zone h6 {
+    color: var(--m3-text-muted) !important;
+    font-size: 0.9rem !important;
+    font-weight: 400 !important;
+    margin: 0 !important;
+    line-height: 1.5 !important;
+    max-width: 400px !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .file-drop-description {
+    color: var(--m3-text) !important;
+    margin: 0 !important;
+    font-size: 0.95rem !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .input-file-hw {
+    display: none !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework label[for^="file"] {
+    display: inline-block !important;
+    cursor: pointer !important;
+    margin: 0 !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .file-drop-download {
+    display: inline-block !important;
+    background-color: var(--m3-primary) !important;
+    color: var(--m3-on-primary) !important;
+    padding: 10px 24px !important;
+    border-radius: var(--m3-radius-pill) !important;
+    font-weight: 600 !important;
+    transition: background-color 0.2s ease !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .file-drop-download:hover {
+    background-color: var(--m3-on-secondary-container) !important;
+    color: var(--m3-on-primary) !important;
+}
+
+/* Текстовое поле ответа */
+html.top-skip-dark-theme hw-upload-homework .text-homework-field-wrap {
+    margin: 0 !important;
+    width: 100% !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .text-homework-field {
+    background-color: var(--m3-surface) !important;
+    color: var(--m3-text) !important;
+    border: 1px solid var(--m3-outline) !important;
+    border-radius: 16px !important;
+    padding: 16px !important;
+    min-height: 120px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    outline: none !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    display: block !important;
+    font-family: inherit !important;
+    font-size: 0.95rem !important;
+    line-height: 1.5 !important;
+    margin: 0 !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .text-homework-field:focus {
+    border-color: var(--m3-primary) !important;
+    box-shadow: 0 0 0 2px rgba(184, 197, 254, 0.25) !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .text-homework-field:empty::before {
+    content: attr(data-placeholder) !important;
+    color: var(--m3-text-muted) !important;
+    opacity: 0.7 !important;
+    pointer-events: none !important;
+}
+/* === Затраченное время (исправлено — без иконки часов, в пределах карточки) === */
+html.top-skip-dark-theme hw-upload-homework .text-homework-time-spent-wrap {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+    color: var(--m3-text) !important;
+    font-size: 1rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}
+
+/* Скрываем иконку аналоговых часов (SVG и любые картинки внутри блока) */
+html.top-skip-dark-theme hw-upload-homework .text-homework-time-spent-wrap svg,
+html.top-skip-dark-theme hw-upload-homework .text-homework-time-spent-wrap img,
+html.top-skip-dark-theme hw-upload-homework .text-homework-time-spent-wrap i,
+html.top-skip-dark-theme hw-upload-homework .text-homework-time-spent-wrap [class*="icon"],
+html.top-skip-dark-theme hw-upload-homework .text-homework-time-spent-wrap [class*="clock"] {
+    display: none !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .text-homework-time-spent-wrap input {
+    background-color: var(--m3-surface) !important;
+    color: var(--m3-text) !important;
+    border: 1px solid var(--m3-outline) !important;
+    border-radius: 12px !important;
+    padding: 8px 10px !important;
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    text-align: center !important;
+    font-size: 1rem !important;
+    outline: none !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    flex-shrink: 0 !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+}
+
+/* Убираем нативные иконки часов в полях (для браузеров, которые их добавляют) */
+html.top-skip-dark-theme hw-upload-homework .text-homework-time-spent-wrap input::-webkit-calendar-picker-indicator,
+html.top-skip-dark-theme hw-upload-homework .text-homework-time-spent-wrap input::-webkit-clear-button,
+html.top-skip-dark-theme hw-upload-homework .text-homework-time-spent-wrap input::-webkit-inner-spin-button,
+html.top-skip-dark-theme hw-upload-homework .text-homework-time-spent-wrap input::-webkit-outer-spin-button {
+    display: none !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    margin: 0 !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .text-homework-time-spent-wrap input:focus {
+    border-color: var(--m3-primary) !important;
+    box-shadow: 0 0 0 2px rgba(184, 197, 254, 0.25) !important;
+}
+
+/* Подсказка переносится на новую строку и не вылезает */
+html.top-skip-dark-theme hw-upload-homework .text-homework-time-spent-wrap .info-content {
+    color: var(--m3-text-muted) !important;
+    font-size: 0.85rem !important;
+    line-height: 1.4 !important;
+    margin: 8px 0 0 0 !important;
+    padding: 0 !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
+}
+
+/* Оценка и теги */
+html.top-skip-dark-theme hw-upload-homework .evaluation-feedback-wrap {
+    margin: 0 !important;
+    padding: 24px 0 0 0 !important;
+    border-top: 1px solid var(--m3-outline-variant) !important;
+    width: 100% !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .evaluation-feedback-wrap .bold {
+    color: var(--m3-text) !important;
+    font-weight: 600 !important;
+    display: block !important;
+    margin-bottom: 16px !important;
+    font-size: 0.95rem !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .emoji-evaluation rating {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .emoji-evaluation .bs-rating-star {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: visible !important;
+    padding: 2px !important;
+    margin: 0 !important;
+    line-height: 0 !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .emoji-evaluation .bs-rating-star button {
+    background: transparent !important;
+    border: none !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transition: transform 0.15s ease !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    height: 44px !important;
+    overflow: visible !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .emoji-evaluation .bs-rating-star button:hover {
+    transform: scale(1.15) !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .emoji-evaluation .bs-rating-star .rating-star {
+    overflow: visible !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .emoji-evaluation .bs-rating-star svg {
+    width: 36px !important;
+    height: 36px !important;
+    overflow: visible !important;
+    display: block !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .emoji-evaluation .bs-rating-star svg polygon {
+    stroke: var(--m3-outline) !important;
+    fill: transparent !important;
+    transition: fill 0.2s ease, stroke 0.2s ease !important;
+    overflow: visible !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .emoji-evaluation .bs-rating-star:hover svg polygon,
+html.top-skip-dark-theme hw-upload-homework .emoji-evaluation .bs-rating-star.active svg polygon,
+html.top-skip-dark-theme hw-upload-homework .emoji-evaluation .bs-rating-star.rated svg polygon {
+    stroke: var(--m3-primary) !important;
+    fill: var(--m3-primary) !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .evaluation-tags {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin: 24px 0 0 0 !important;
+    padding: 0 !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .evaluation-tags-item {
+    background-color: var(--m3-surface) !important;
+    color: var(--m3-text) !important;
+    border: 1px solid var(--m3-outline-variant) !important;
+    border-radius: var(--m3-radius-pill) !important;
+    padding: 8px 16px !important;
+    font-size: 0.9rem !important;
+    cursor: pointer !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+    user-select: none !important;
+    margin: 0 !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .evaluation-tags-item:hover {
+    background-color: var(--m3-surface-high) !important;
+    border-color: var(--m3-outline) !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .evaluation-tags-item:active,
+html.top-skip-dark-theme hw-upload-homework .evaluation-tags-item.selected,
+html.top-skip-dark-theme hw-upload-homework .evaluation-tags-item.active {
+    background-color: var(--m3-secondary-container) !important;
+    color: var(--m3-on-secondary-container) !important;
+    border-color: transparent !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .evaluation-review .want-review-toggle {
+    color: var(--m3-primary) !important;
+    cursor: pointer !important;
+    font-weight: 500 !important;
+    display: inline-block !important;
+    margin: 16px 0 0 0 !important;
+    transition: opacity 0.2s ease !important;
+    font-size: 0.95rem !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .evaluation-review .want-review-toggle:hover {
+    opacity: 0.8 !important;
+    text-decoration: underline !important;
+}
+
+/* Кнопки действий в модалке */
+html.top-skip-dark-theme hw-upload-homework .buttons-wrap {
+    display: flex !important;
+    justify-content: flex-end !important;
+    gap: 12px !important;
+    margin: 0 !important;
+    padding: 24px 0 0 0 !important;
+    border-top: 1px solid var(--m3-outline-variant) !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .btn-decline {
+    background-color: transparent !important;
+    color: var(--m3-danger) !important;
+    border: 1px solid var(--m3-danger) !important;
+    border-radius: var(--m3-radius-pill) !important;
+    padding: 10px 24px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: background-color 0.2s ease !important;
+    font-size: 0.95rem !important;
+    margin: 0 !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .btn-decline:hover {
+    background-color: rgba(175, 19, 52, 0.1) !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .btn-accept {
+    background-color: var(--m3-primary) !important;
+    color: var(--m3-on-primary) !important;
+    border: none !important;
+    border-radius: var(--m3-radius-pill) !important;
+    padding: 10px 32px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    transition: background-color 0.2s ease !important;
+    font-size: 0.95rem !important;
+    margin: 0 !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .btn-accept:hover {
+    background-color: var(--m3-on-secondary-container) !important;
+    color: var(--m3-on-primary) !important;
+}
+
+html.top-skip-dark-theme hw-upload-homework .btn-decline:disabled,
+html.top-skip-dark-theme hw-upload-homework .btn-accept:disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+}
+
+/* Защита медиа от инверсии */
+html.top-skip-dark-theme img,
+html.top-skip-dark-theme svg,
+html.top-skip-dark-theme canvas,
+html.top-skip-dark-theme video {
+    filter: none !important;
+}
